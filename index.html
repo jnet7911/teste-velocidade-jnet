@@ -1,0 +1,1649 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>Teste de Velocidade JNET</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root {
+        color-scheme: light;
+        --blue: #0057b8;
+        --blue-deep: #073a75;
+        --orange: #f96d00;
+        --orange-soft: #ff8a2a;
+        --bg: #ffffff;
+        --surface: #ffffff;
+        --surface-2: #e3ecf7;
+        --ink: #0a2540;
+        --ink-soft: #486581;
+        --line: #cfdeee;
+        --good: #0e8a4d;
+        --warn: #c77400;
+        --bad: #c62f3b;
+        --track: #d7e4f2;
+        --shadow: 0 18px 40px rgba(7, 42, 94, 0.14);
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; }
+      body {
+        font-family: "Manrope", system-ui, -apple-system, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        -webkit-font-smoothing: antialiased;
+      }
+      .wrap { max-width: 880px; margin: 0 auto; padding: 20px 16px 40px; }
+
+      /* ---------- Brand header ---------- */
+      .brand { display: flex; align-items: center; gap: 12px; padding: 6px 2px 18px; }
+      .brand .mark { display: flex; flex-direction: column; line-height: 1; }
+      .brand .word {
+        font-family: "Archivo", sans-serif; font-weight: 900; font-size: 34px; letter-spacing: -0.5px;
+        display: flex; align-items: flex-start; gap: 1px;
+      }
+      .brand .word .j { color: var(--blue); }
+      .brand .word .net { color: var(--orange); }
+      .brand .word .n-wrap { position: relative; display: inline-block; }
+      .brand .word .wifi {
+        position: absolute; left: 50%; transform: translateX(-50%);
+        bottom: calc(100% - 0.22em); width: 0.62em; height: auto; pointer-events: none;
+      }
+      .brand .telecom {
+        font-family: "Archivo", sans-serif; font-weight: 700; font-size: 12.5px;
+        letter-spacing: 6.5px; color: var(--blue); margin-top: 3px;
+      }
+      .brand .tag {
+        margin-left: auto; text-align: right; color: var(--ink-soft);
+        font-size: 13.5px; font-weight: 600; line-height: 1.35; max-width: 240px;
+      }
+      @media (max-width: 560px) { .brand .tag { display: none; } }
+
+      /* ---------- Test card ---------- */
+      .card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 24px;
+        box-shadow: var(--shadow); padding: 26px 22px 22px;
+      }
+      .phase {
+        text-align: center; font-weight: 800; font-size: 13px; letter-spacing: 2.2px;
+        text-transform: uppercase; color: var(--ink-soft); min-height: 18px;
+      }
+      .gauge-box { position: relative; width: min(430px, 100%); margin: 4px auto 0; }
+      .gauge-box svg { display: block; width: 100%; height: auto; }
+      .gauge-center {
+        position: absolute; left: 0; right: 0; bottom: 2%; text-align: center; pointer-events: none;
+      }
+      .big-number {
+        font-family: "Archivo", sans-serif; font-weight: 900; line-height: 0.95;
+        font-size: clamp(64px, 17vw, 104px); letter-spacing: -2px; color: var(--ink);
+        font-variant-numeric: tabular-nums;
+      }
+      .big-unit { font-weight: 800; font-size: 17px; color: var(--ink-soft); margin-top: 2px; }
+      .big-label { font-weight: 700; font-size: 14px; color: var(--blue); margin-top: 2px; min-height: 18px; }
+
+      .steps { display: flex; justify-content: center; gap: 8px; margin: 18px 0 4px; flex-wrap: wrap; }
+      .step {
+        display: inline-flex; align-items: center; gap: 7px; padding: 7px 13px; border-radius: 999px;
+        background: var(--surface-2); color: var(--ink-soft); font-size: 13px; font-weight: 700;
+      }
+      .step .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-soft); opacity: 0.45; }
+      .step.active { color: var(--ink); }
+      .step.active .dot { background: var(--orange); opacity: 1; animation: pulse 0.9s ease-in-out infinite; }
+      .step.done { color: var(--ink); }
+      .step.done .dot { background: var(--good); opacity: 1; animation: none; }
+      .step.fail { color: var(--bad); }
+      .step.fail .dot { background: var(--bad); opacity: 1; animation: none; }
+      @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.5); } }
+      @media (prefers-reduced-motion: reduce) { .step.active .dot { animation: none; } }
+
+      .cta-row { display: flex; justify-content: center; margin-top: 18px; }
+
+      /* ---------- Server picker ---------- */
+      .server-pick { margin-top: 20px; }
+      .server-label {
+        display: block; font-size: 12px; font-weight: 800; letter-spacing: 1.4px;
+        text-transform: uppercase; color: var(--ink-soft); margin-bottom: 8px;
+      }
+      .server-pick select { width: 100%; }
+      .server-info { margin: 8px 2px 0; font-size: 13px; font-weight: 600; color: var(--ink-soft); line-height: 1.5; min-height: 18px; }
+      .btn-test {
+        font-family: "Archivo", sans-serif; font-weight: 800; font-size: 19px; letter-spacing: 0.3px;
+        color: #fff; background: linear-gradient(135deg, var(--orange) 0%, var(--orange-soft) 100%);
+        border: none; border-radius: 999px; padding: 15px 44px; min-height: 56px; cursor: pointer;
+        box-shadow: 0 10px 24px rgba(249, 109, 0, 0.35);
+      }
+      .btn-test:active { transform: scale(0.98); }
+      .btn-test.stop { background: var(--surface-2); color: var(--ink); box-shadow: none; border: 1px solid var(--line); }
+      .btn-test:focus-visible, .btn-wa:focus-visible, select:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+      .error {
+        display: none; margin: 16px auto 0; max-width: 520px; text-align: center;
+        background: color-mix(in srgb, var(--bad) 10%, var(--surface)); color: var(--bad);
+        border: 1px solid color-mix(in srgb, var(--bad) 35%, var(--surface));
+        border-radius: 14px; padding: 12px 16px; font-weight: 600; font-size: 14.5px;
+      }
+      .error.show { display: block; }
+      .error.warn {
+        background: color-mix(in srgb, var(--warn) 12%, var(--surface)); color: #8a5200;
+        border-color: color-mix(in srgb, var(--warn) 45%, var(--surface));
+      }
+
+      /* ---------- Stats ---------- */
+      .stats {
+        display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 22px;
+      }
+      @media (max-width: 620px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+      .stat { background: var(--surface-2); border-radius: 16px; padding: 14px 14px 12px; }
+      .stat .k { font-size: 12px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; color: var(--ink-soft); display: flex; align-items: center; gap: 6px; }
+      .stat .v { font-family: "Archivo", sans-serif; font-weight: 800; font-size: 27px; margin-top: 4px; font-variant-numeric: tabular-nums; }
+      .stat .v small { font-size: 13px; font-weight: 700; color: var(--ink-soft); font-family: "Manrope", sans-serif; }
+      .stat .srv { font-size: 12.5px; font-weight: 700; color: var(--ink); margin-top: 3px; line-height: 1.35; }
+      .stat.hero { outline: 2px solid var(--orange); outline-offset: -2px; }
+      .stats-main { grid-template-columns: 1fr; }
+
+      /* ---------- "Mostrar mais" details box ---------- */
+      .more-toggle {
+        display: flex; align-items: center; justify-content: center; gap: 10px;
+        width: 100%; margin-top: 12px; min-height: 58px; padding: 14px 18px;
+        font: inherit; font-weight: 800; font-size: 16.5px; color: var(--blue);
+        background: var(--surface); border: 2px solid var(--blue); border-radius: 16px;
+        cursor: pointer; -webkit-tap-highlight-color: transparent;
+      }
+      .more-toggle:active { background: var(--surface-2); }
+      .more-toggle:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+      .more-toggle .chev { transition: transform 0.2s ease; flex: none; }
+      .more-toggle[aria-expanded="true"] .chev { transform: rotate(180deg); }
+      @media (prefers-reduced-motion: reduce) { .more-toggle .chev { transition: none; } }
+      .more-panel .stats { margin-top: 10px; grid-template-columns: repeat(3, 1fr); }
+      @media (max-width: 620px) {
+        .stats-main { grid-template-columns: 1fr; }
+        .more-panel .stats { grid-template-columns: repeat(2, 1fr); }
+      }
+
+      .used-server { text-align: center; color: var(--ink-soft); font-size: 13.5px; margin: 12px 0 0; font-weight: 700; }
+      .used-server[hidden] { display: none; }
+      .meta-line { text-align: center; color: var(--ink-soft); font-size: 13px; margin-top: 16px; min-height: 18px; font-weight: 600; }
+      .client-line { text-align: center; color: var(--ink); font-size: 13.5px; margin: 4px 0 0; min-height: 18px; font-weight: 700; }
+      .client-line[hidden] { display: none; }
+
+      /* ---------- Plan check ---------- */
+      .plan-check { margin-top: 26px; border-top: 1px solid var(--line); padding-top: 22px; }
+      .plan-check h2 { font-family: "Archivo", sans-serif; font-size: 19px; font-weight: 800; margin: 0 0 6px; }
+      .plan-check p { margin: 0 0 14px; color: var(--ink-soft); font-size: 14.5px; line-height: 1.5; }
+      .plan-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: stretch; }
+      select {
+        flex: 1 1 240px; font: inherit; font-weight: 700; color: var(--ink);
+        background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px;
+        padding: 10px 12px; min-height: 48px;
+      }
+      .verdict { display: none; margin-top: 14px; border-radius: 14px; padding: 14px 16px; font-size: 15px; line-height: 1.55; font-weight: 600; }
+      .verdict.show { display: block; }
+      .verdict.good { background: color-mix(in srgb, var(--good) 12%, var(--surface)); color: var(--ink); border: 1px solid color-mix(in srgb, var(--good) 40%, var(--surface)); }
+      .verdict.warn { background: color-mix(in srgb, var(--warn) 12%, var(--surface)); color: var(--ink); border: 1px solid color-mix(in srgb, var(--warn) 40%, var(--surface)); }
+      .verdict.bad { background: color-mix(in srgb, var(--bad) 10%, var(--surface)); color: var(--ink); border: 1px solid color-mix(in srgb, var(--bad) 35%, var(--surface)); }
+      .verdict strong { font-family: "Archivo", sans-serif; }
+      .verdict a { color: var(--blue); font-weight: 800; }
+
+      /* ---------- Plans ---------- */
+      .plans { margin-top: 30px; }
+      .plans h2 { font-family: "Archivo", sans-serif; font-size: 22px; font-weight: 900; margin: 0 0 4px; }
+      .plans .sub { color: var(--ink-soft); font-size: 14.5px; margin: 0 0 16px; }
+      .plan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+      .plan {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px;
+        display: flex; flex-direction: column; gap: 2px;
+      }
+      .plan .kind { font-size: 11.5px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; color: var(--orange); }
+      .plan .speed { font-family: "Archivo", sans-serif; font-weight: 900; font-size: 30px; line-height: 1.05; }
+      .plan .speed small { font-size: 14px; font-weight: 800; color: var(--ink-soft); }
+      .plan .price { font-weight: 800; font-size: 16px; margin-top: 4px; }
+      .plan .price small { color: var(--ink-soft); font-weight: 600; font-size: 12.5px; }
+      .plan a {
+        margin-top: 12px; display: inline-flex; align-items: center; justify-content: center; min-height: 40px;
+        border-radius: 10px; background: var(--surface-2); color: var(--blue); font-weight: 800; font-size: 13.5px;
+        text-decoration: none; padding: 8px 10px; text-align: center;
+      }
+
+      .btn-wa {
+        display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 22px;
+        background: #1faa55; color: #fff; text-decoration: none; font-weight: 800; font-size: 16.5px;
+        border-radius: 16px; padding: 15px 20px; min-height: 56px;
+      }
+      footer { margin-top: 26px; text-align: center; color: var(--ink-soft); font-size: 12.5px; line-height: 1.6; padding: 0 8px; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="brand">
+        <div class="mark" aria-label="JNET Telecom">
+          <span class="word"><span class="j">J</span><span class="net"><span class="n-wrap">N<svg class="wifi" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M2.5 9.5a15 15 0 0 1 19 0" stroke="#f96d00" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M5.8 13.2a10.4 10.4 0 0 1 12.4 0" stroke="#f96d00" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M9.2 16.8a5.8 5.8 0 0 1 5.6 0" stroke="#f96d00" stroke-width="2.6" stroke-linecap="round"/>
+              <circle cx="12" cy="19.8" r="1.7" fill="#f96d00"/>
+            </svg></span>ET</span>
+          </span>
+          <span class="telecom">TELECOM</span>
+        </div>
+        <p class="tag">Teste de velocidade oficial<br />para clientes JNET</p>
+      </header>
+
+      <main class="card">
+        <div class="phase" id="phase" aria-live="polite">Sua velocidade de download é</div>
+
+        <div class="gauge-box">
+          <svg viewBox="0 0 200 118" aria-hidden="true">
+            <defs>
+              <linearGradient id="grad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#0057b8" />
+                <stop offset="55%" stop-color="#f96d00" />
+                <stop offset="100%" stop-color="#ff8a2a" />
+              </linearGradient>
+            </defs>
+            <path d="M 16 106 A 84 84 0 0 1 184 106" fill="none" stroke="var(--track)" stroke-width="13" stroke-linecap="round" />
+            <path id="gaugeArc" d="M 16 106 A 84 84 0 0 1 184 106" fill="none" stroke="url(#grad)" stroke-width="13" stroke-linecap="round" stroke-dasharray="263.9" stroke-dashoffset="263.9" />
+          </svg>
+          <div class="gauge-center">
+            <div id="bigSingle">
+              <div class="big-number" id="bigNumber">–</div>
+              <div class="big-unit">Mbps</div>
+              <div class="big-label" id="bigLabel"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="steps" aria-hidden="true">
+          <span class="step" id="stepPing"><span class="dot"></span>Latência</span>
+          <span class="step" id="stepDown"><span class="dot"></span>Download</span>
+          <span class="step" id="stepUp"><span class="dot"></span>Upload</span>
+        </div>
+
+        <div class="server-pick">
+          <label class="server-label" for="serverSelect">Servidor do teste</label>
+          <select id="serverSelect" aria-label="Selecione o servidor do teste">
+            <option value="auto" selected>Automático — menor latência</option>
+            <option value="sylber">Sylber Net — Buíque-PE</option>
+            <option value="conecta">Conecta Telecom — Arcoverde-PE</option>
+            <option value="cloudflare">Cloudflare — Recife-PE</option>
+            <option value="google">Google — DNS (só latência)</option>
+          </select>
+          <p class="server-info" id="serverInfo" aria-live="polite">No modo automático, o teste mede a latência real de cada servidor e usa o de menor latência.</p>
+        </div>
+
+        <div class="cta-row">
+          <button class="btn-test" id="btnTest" type="button">Iniciar teste</button>
+        </div>
+
+        <div class="error" id="errorBox" role="alert"></div>
+
+        <section class="stats stats-main" aria-label="Resultado do teste">
+          <div class="stat hero">
+            <div class="k">Download</div>
+            <div class="v" id="statDown">– <small>Mbps</small></div>
+          </div>
+        </section>
+
+        <p class="used-server" id="usedServer" hidden></p>
+
+        <button class="more-toggle" id="moreToggle" type="button" aria-expanded="false" aria-controls="morePanel">
+          <span id="moreLabel">Mostrar mais</span>
+          <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 9l7 7 7-7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="more-panel" id="morePanel" hidden>
+          <section class="stats" aria-label="Detalhes do teste">
+            <div class="stat">
+              <div class="k">Upload</div>
+              <div class="v" id="statUp">– <small>Mbps</small></div>
+            </div>
+            <div class="stat">
+              <div class="k">Latência</div>
+              <div class="v" id="statPing">– <small>ms</small></div>
+              <div class="srv" id="statServer">Servidor: o mais próximo da sua região</div>
+            </div>
+            <div class="stat">
+              <div class="k">Jitter</div>
+              <div class="v" id="statJitter">– <small>ms</small></div>
+            </div>
+          </section>
+        </div>
+
+        <p class="meta-line" id="metaLine"></p>
+        <p class="client-line" id="clientInfo" hidden></p>
+
+        <section class="plan-check">
+          <h2>Está recebendo o que contratou?</h2>
+          <p>Escolha o seu plano e compare com o resultado do teste. No Wi-Fi, a velocidade pode ficar um pouco abaixo do contratado — o ideal é testar perto do roteador.</p>
+          <div class="plan-row">
+            <select id="planSelect" aria-label="Selecione o seu plano">
+              <option value="">Selecione o seu plano…</option>
+              <option value="15">Zona rural — 15 Mega</option>
+              <option value="30">Zona rural — 30 Mega</option>
+              <option value="100">Fibra ótica — 100 Mega</option>
+              <option value="300">Fibra ótica — 300 Mega</option>
+              <option value="500">Fibra ótica — 500 Mega</option>
+            </select>
+          </div>
+          <div class="verdict" id="verdict"></div>
+        </section>
+      </main>
+
+      <section class="plans">
+        <h2>Planos JNET Telecom</h2>
+        <p class="sub">Internet via rádio e fibra ótica em Tupanatinga-PE. Atendimento das 8:00 às 17:30.</p>
+        <div class="plan-grid">
+          <article class="plan">
+            <span class="kind">Zona rural</span>
+            <span class="speed">15 <small>Mega</small></span>
+            <span class="price">R$ 55<small>/mês</small></span>
+            <a href="https://wa.me/5587996281015?text=Ol%C3%A1!%20Tenho%20interesse%20no%20plano%20de%2015%20Mega%20(zona%20rural)%20da%20JNET%20Telecom." target="_blank" rel="noopener">Pedir no WhatsApp</a>
+          </article>
+          <article class="plan">
+            <span class="kind">Zona rural</span>
+            <span class="speed">30 <small>Mega</small></span>
+            <span class="price">R$ 70<small>/mês</small></span>
+            <a href="https://wa.me/5587996281015?text=Ol%C3%A1!%20Tenho%20interesse%20no%20plano%20de%2030%20Mega%20(zona%20rural)%20da%20JNET%20Telecom." target="_blank" rel="noopener">Pedir no WhatsApp</a>
+          </article>
+          <article class="plan">
+            <span class="kind">Fibra ótica</span>
+            <span class="speed">100 <small>Mega</small></span>
+            <span class="price">R$ 60<small>/mês</small></span>
+            <a href="https://wa.me/5587996281015?text=Ol%C3%A1!%20Tenho%20interesse%20no%20plano%20de%20100%20Mega%20(fibra%20%C3%B3tica)%20da%20JNET%20Telecom." target="_blank" rel="noopener">Pedir no WhatsApp</a>
+          </article>
+          <article class="plan">
+            <span class="kind">Fibra ótica</span>
+            <span class="speed">300 <small>Mega</small></span>
+            <span class="price">R$ 100<small>/mês</small></span>
+            <a href="https://wa.me/5587996281015?text=Ol%C3%A1!%20Tenho%20interesse%20no%20plano%20de%20300%20Mega%20(fibra%20%C3%B3tica)%20da%20JNET%20Telecom." target="_blank" rel="noopener">Pedir no WhatsApp</a>
+          </article>
+          <article class="plan">
+            <span class="kind">Fibra ótica</span>
+            <span class="speed">500 <small>Mega</small></span>
+            <span class="price">R$ 130<small>/mês</small></span>
+            <a href="https://wa.me/5587996281015?text=Ol%C3%A1!%20Tenho%20interesse%20no%20plano%20de%20500%20Mega%20(fibra%20%C3%B3tica)%20da%20JNET%20Telecom." target="_blank" rel="noopener">Pedir no WhatsApp</a>
+          </article>
+        </div>
+
+        <a class="btn-wa" href="https://wa.me/5587996281015?text=Ol%C3%A1!%20Fiz%20o%20teste%20de%20velocidade%20e%20quero%20falar%20sobre%20minha%20internet." target="_blank" rel="noopener">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.9-4.45 9.9-9.91C21.95 6.45 17.5 2 12.04 2zm0 18.13a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 4.54 0 8.24 3.7 8.24 8.24 0 4.55-3.7 8.24-8.24 8.24zm4.52-6.17c-.25-.13-1.47-.72-1.69-.8-.23-.09-.39-.13-.56.12-.16.25-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.13-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.56-1.35-.77-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.1 0 1.25.91 2.46 1.04 2.63.13.17 1.8 2.75 4.36 3.86.61.26 1.08.42 1.45.54.61.19 1.17.16 1.61.1.49-.07 1.47-.6 1.87-1.18.41-.58.41-1.07.29-1.18-.13-.1-.23-.16-.48-.29z"/></svg>
+          Falar com a JNET no WhatsApp
+        </a>
+      </section>
+
+      <footer>
+        JNET Telecom — Internet via rádio e fibra em Tupanatinga-PE<br />
+        A medição é feita com o servidor escolhido acima — Sylber Net (Buíque-PE), Conecta Telecom (Arcoverde-PE), a rede Cloudflare ou o Google (DNS, só para a latência) — e mostra a velocidade da sua conexão no momento do teste.<br />
+        Versão 19
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+        var DOWN_URL = "https://speed.cloudflare.com/__down";
+        var UP_URL = "https://speed.cloudflare.com/__up";
+        var ARC_LEN = 263.9;
+
+        var els = {
+          phase: document.getElementById("phase"),
+          big: document.getElementById("bigNumber"),
+          bigLabel: document.getElementById("bigLabel"),
+          bigSingle: document.getElementById("bigSingle"),
+          arc: document.getElementById("gaugeArc"),
+          btn: document.getElementById("btnTest"),
+          error: document.getElementById("errorBox"),
+          statDown: document.getElementById("statDown"),
+          statUp: document.getElementById("statUp"),
+          statPing: document.getElementById("statPing"),
+          statServer: document.getElementById("statServer"),
+          statJitter: document.getElementById("statJitter"),
+          usedServer: document.getElementById("usedServer"),
+          meta: document.getElementById("metaLine"),
+          stepPing: document.getElementById("stepPing"),
+          stepDown: document.getElementById("stepDown"),
+          stepUp: document.getElementById("stepUp"),
+          planSelect: document.getElementById("planSelect"),
+          verdict: document.getElementById("verdict"),
+          serverSelect: document.getElementById("serverSelect"),
+          serverInfo: document.getElementById("serverInfo"),
+          clientInfo: document.getElementById("clientInfo")
+        };
+
+        var state = {
+          running: false,
+          cancelled: false,
+          controllers: [],
+          xhrs: [],
+          result: { down: null, up: null, ping: null, jitter: null },
+          displaySpeed: 0,
+          serverLabel: null,
+          server: null,
+          probes: {},
+          probeStats: {},
+          probeStatsAt: 0,
+          probeMethod: {},
+          probed: false,
+          runPings: {},
+          pingServerId: null,
+          usedDownServer: null,
+          imgs: [],
+          ws: null
+        };
+
+        function fmtSpeed(mbps) {
+          if (mbps == null || !isFinite(mbps)) return "–";
+          if (mbps >= 100) return String(Math.round(mbps));
+          if (mbps >= 10) return (Math.round(mbps * 10) / 10).toString().replace(".", ",");
+          return (Math.round(mbps * 100) / 100).toString().replace(".", ",");
+        }
+        function fmtMs(v) {
+          if (v == null || !isFinite(v)) return "–";
+          return String(Math.round(v));
+        }
+        function setStat(el, value, unit) {
+          el.innerHTML = value + " <small>" + unit + "</small>";
+        }
+        function setGauge(mbps) {
+          var frac = 0;
+          if (mbps && mbps > 0) {
+            frac = Math.log10(mbps + 1) / Math.log10(1001);
+            if (frac > 1) frac = 1;
+          }
+          els.arc.style.strokeDashoffset = String(ARC_LEN * (1 - frac));
+        }
+        function showBig(mbps, label) {
+          // The single big number runs during the test (live values
+          // per phase) and, at the end, settles on the download —
+          // the upload result stays in the smaller card below.
+          els.big.textContent = fmtSpeed(mbps);
+          els.bigLabel.textContent = label || "";
+          setGauge(mbps);
+        }
+        function setStep(el, mode) {
+          el.classList.remove("active", "done", "fail");
+          if (mode) el.classList.add(mode);
+        }
+        function rand() { return Math.random().toString(36).slice(2) + Date.now(); }
+
+        /* ---------------- Latency ---------------- */
+        // Every request in the test carries a timeout: the Ookla servers
+        // (and rural links) occasionally stall a connection without ever
+        // answering, and a fetch/XHR/img load with no timeout would hang
+        // that phase of the test forever.
+        function fetchWithTimeout(url, opts, ms) {
+          var ctrl = new AbortController();
+          var timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, ms);
+          var o = { cache: "no-store" };
+          if (opts) { for (var k in opts) o[k] = opts[k]; }
+          o.signal = ctrl.signal;
+          return fetch(url, o).then(function (r) {
+            clearTimeout(timer);
+            return r;
+          }, function (e) {
+            clearTimeout(timer);
+            throw e;
+          });
+        }
+        // The reported ping is the FASTEST sample on an already-warm
+        // connection. A browser round trip can never beat the real
+        // network latency, so the minimum is the closest honest estimate
+        // of it — it is also what the official Speedtest reports. (The
+        // old average-of-3-fastest kept handshake/queueing overhead in
+        // every sample and read ~10x higher than the real 3 ms.)
+        function pingStats(samples) {
+          var ping = Math.min.apply(null, samples);
+          // Jitter = the average variation between CONSECUTIVE pings,
+          // like the official test — but computed only over samples
+          // that belong to the connection's normal behaviour. The
+          // callers already discard the warm-up rounds, so every
+          // sample here was taken on a warm connection. What remains
+          // is the one-off spike: a single sample where the phone's
+          // CPU or radio stalled for a few hundred ms in the middle
+          // of ~4 ms round trips. Averaged in raw, that one spike
+          // counts twice (up and back down) and the card showed
+          // "jitter 61 ms" next to a 4 ms latency. So samples far
+          // above the median round trip are dropped before the
+          // variation is averaged; genuine variation (samples spread
+          // around the median) is kept whole and still shows.
+          var sorted = samples.slice().sort(function (a, b) { return a - b; });
+          var median = sorted[Math.floor(sorted.length / 2)];
+          var cap = Math.max(median * 3, median + 20);
+          var clean = samples.filter(function (s) { return s <= cap; });
+          var j = 0, n = 0;
+          for (var i = 1; i < clean.length; i++) { j += Math.abs(clean[i] - clean[i - 1]); n++; }
+          var jitter = n ? j / n : 0;
+          return { ping: ping, jitter: jitter };
+        }
+        function measurePingCF() {
+          var url = function () { return DOWN_URL + "?bytes=0&r=" + rand(); };
+          var samples = [];
+          var deadline = performance.now() + 20000;
+          function once() {
+            if (performance.now() > deadline) return Promise.resolve();
+            var t0 = performance.now();
+            return fetchWithTimeout(url(), null, 5000).then(function (r) {
+              return r.arrayBuffer();
+            }).then(function () {
+              samples.push(performance.now() - t0);
+            });
+          }
+          // Warm-up rounds first: connection setup (DNS/TCP/TLS) is
+          // discarded so it doesn't inflate the measured latency.
+          return once().catch(function () {}).then(function () {
+            return once().catch(function () {});
+          }).then(function () {
+            return once().catch(function () {});
+          }).then(function () {
+            samples = [];
+            var chain = Promise.resolve();
+            for (var i = 0; i < 20; i++) {
+              chain = chain.then(function () {
+                if (state.cancelled) return;
+                return once().catch(function () {});
+              });
+            }
+            return chain;
+          }).then(function () {
+            if (!samples.length) throw new Error("ping");
+            return pingStats(samples);
+          });
+        }
+
+        /* ---------------- Download ---------------- */
+        function measureDownloadCF(seconds, onTick) {
+          return new Promise(function (resolve, reject) {
+            var total = 0, start = performance.now(), done = false;
+            var snapAt = seconds * 1000 * 0.25, snapBytes = 0, snapTime = 0, snapped = false;
+            var tick = setInterval(function () {
+              var el = performance.now() - start;
+              if (!snapped && el >= snapAt) { snapBytes = total; snapTime = el; snapped = true; }
+              var b = snapped ? snapBytes : 0, t = snapped ? snapTime : 0;
+              var dt = (el - t) / 1000;
+              if (dt > 0.3) onTick(((total - b) * 8) / dt / 1e6);
+            }, 200);
+
+            function finish() {
+              if (done) return;
+              done = true;
+              clearInterval(tick);
+              var el = (performance.now() - start) / 1000;
+              var b = snapped ? snapBytes : 0, t = snapped ? snapTime / 1000 : 0;
+              var dt = el - t;
+              if (state.cancelled) { resolve(null); return; }
+              if (dt <= 0 || total - b <= 0) { reject(new Error("down")); return; }
+              resolve(((total - b) * 8) / dt / 1e6);
+            }
+            setTimeout(finish, seconds * 1000 + 400);
+
+            function worker() {
+              if (done || state.cancelled) return;
+              var ctrl = new AbortController();
+              state.controllers.push(ctrl);
+              fetch(DOWN_URL + "?bytes=25000000&r=" + rand(), { signal: ctrl.signal, cache: "no-store" })
+                .then(function (res) {
+                  var reader = res.body.getReader();
+                  function pump() {
+                    if (done || state.cancelled) { try { reader.cancel(); } catch (e) {} return; }
+                    reader.read().then(function (chunk) {
+                      if (chunk.done) { worker(); return; }
+                      total += chunk.value.byteLength;
+                      pump();
+                    }).catch(function () { if (!done && !state.cancelled) worker(); });
+                  }
+                  pump();
+                })
+                .catch(function () { if (!done && !state.cancelled) setTimeout(worker, 150); });
+            }
+            for (var i = 0; i < 4; i++) worker();
+          });
+        }
+
+        /* ---------------- Upload ---------------- */
+        function measureUploadCF(seconds, onTick) {
+          return new Promise(function (resolve) {
+            var SIZE = 4 * 1024 * 1024;
+            var payload = new Blob([new Uint8Array(SIZE)], { type: "application/octet-stream" });
+            var start = performance.now(), done = false;
+            var progresses = new Map();
+            var snapAt = seconds * 1000 * 0.25, snapBytes = 0, snapTime = 0, snapped = false;
+            function totalBytes() { var t = 0; progresses.forEach(function (v) { t += v; }); return t; }
+            var tick = setInterval(function () {
+              var el = performance.now() - start, tot = totalBytes();
+              if (!snapped && el >= snapAt) { snapBytes = tot; snapTime = el; snapped = true; }
+              var b = snapped ? snapBytes : 0, t = snapped ? snapTime : 0;
+              var dt = (el - t) / 1000;
+              if (dt > 0.3) onTick(((tot - b) * 8) / dt / 1e6);
+            }, 200);
+
+            function finish() {
+              if (done) return;
+              done = true;
+              clearInterval(tick);
+              state.xhrs.forEach(function (x) { try { x.abort(); } catch (e) {} });
+              state.xhrs = [];
+              if (state.cancelled) { resolve(null); return; }
+              var el = (performance.now() - start) / 1000;
+              var b = snapped ? snapBytes : 0, t = snapped ? snapTime / 1000 : 0;
+              var dt = el - t, tot = totalBytes();
+              // null (not 0) when nothing was sent: the run reports the
+              // upload as "not measured" instead of inventing 0 Mbps.
+              resolve(dt > 0 && tot - b > 0 ? ((tot - b) * 8) / dt / 1e6 : null);
+            }
+            setTimeout(finish, seconds * 1000);
+
+            function send() {
+              if (done || state.cancelled) return;
+              var xhr = new XMLHttpRequest();
+              state.xhrs.push(xhr);
+              progresses.set(xhr, 0);
+              xhr.open("POST", UP_URL + "?r=" + rand());
+              xhr.upload.onprogress = function (e) { if (e.lengthComputable) progresses.set(xhr, e.loaded); };
+              xhr.onload = function () {
+                progresses.set(xhr, SIZE);
+                state.xhrs = state.xhrs.filter(function (x) { return x !== xhr; });
+                send();
+              };
+              xhr.onerror = function () {
+                state.xhrs = state.xhrs.filter(function (x) { return x !== xhr; });
+                if (!done && !state.cancelled) setTimeout(send, 150);
+              };
+              xhr.send(payload);
+            }
+            for (var i = 0; i < 3; i++) send();
+          });
+        }
+
+        /* ---------------- Test servers ---------------- */
+        // Real public test servers, verified at build time:
+        // - Sylber Net, Buíque-PE: Ookla server 29753, the provider's own
+        //   server in the JNET region (nearest option).
+        // - Conecta Telecom, Arcoverde-PE: Ookla server 34166.
+        // - Cloudflare: anycast; the actual city comes from the response
+        //   headers at run time (Recife-PE for the Tupanatinga region).
+        // The Ookla servers don't send CORS headers, so their download
+        // uses <img> loads and the upload XHR — the two loaders that
+        // complete cross-origin transfers reliably in every
+        // browser/WebView. Their LATENCY, however, is measured over a
+        // WebSocket (see measurePingWS below): the fetch() version paid
+        // the browser's full per-request overhead on every sample and
+        // read ~35 ms where the official Speedtest reads 3 ms.
+        // Google (DNS) is a latency-only reference: dns.google answers
+        // with open CORS, so its round trip can be timed from the page,
+        // but Google has no throughput test files — when it is chosen,
+        // the download/upload still run against Cloudflare.
+        // Download files are the server's fixed test images; their exact
+        // byte sizes were confirmed against the live servers, as were
+        // the endpoints themselves (latency.txt, the images and a POST
+        // to upload.php all answer 200 over HTTPS on the prod host —
+        // the sylbernet.com.br name only 307-redirects to it, so the
+        // test talks to the final host directly and skips the redirect).
+        var OOKLA_IMGS = [
+          { f: "random350x350.jpg", bytes: 245388 },
+          { f: "random1000x1000.jpg", bytes: 1986284 },
+          { f: "random2000x2000.jpg", bytes: 7907740 },
+          { f: "random3000x3000.jpg", bytes: 17816816 }
+        ];
+        var SERVER_LIST = [
+          { id: "sylber", type: "ookla", name: "Sylber Net", place: "Buíque-PE", base: "https://server-29753.prod.hosts.ooklaserver.net:8080/speedtest" },
+          { id: "conecta", type: "ookla", name: "Conecta Telecom", place: "Arcoverde-PE", base: "https://arcoverde.ispconecta.com.br:8080/speedtest" },
+          { id: "cloudflare", type: "cloudflare", name: "Cloudflare", place: null, base: null },
+          { id: "google", type: "google", name: "Google", place: "DNS", base: null }
+        ];
+        var SERVERS_BY_ID = {};
+        SERVER_LIST.forEach(function (s) { SERVERS_BY_ID[s.id] = s; });
+
+        function srvDisplay(srv) {
+          if (srv.type === "cloudflare") return state.serverLabel ? "Cloudflare — " + state.serverLabel : "Cloudflare — servidor mais próximo";
+          return srv.name + " — " + srv.place;
+        }
+        function srvShortLabel(srv) {
+          if (srv.type === "cloudflare") return state.serverLabel || "servidor mais próximo";
+          if (srv.type === "google") return "Google (DNS)";
+          return srv.place;
+        }
+        function setServerTexts(srv) {
+          if (srv.type === "cloudflare") {
+            els.statServer.textContent = state.serverLabel
+              ? "Servidor: Cloudflare — " + state.serverLabel
+              : "Servidor: Cloudflare — o mais próximo da sua região";
+          } else if (srv.type === "google") {
+            els.statServer.textContent = "Latência: Google — DNS • Download e upload: Cloudflare";
+            els.meta.textContent = "A latência é medida com o Google (DNS); o download e o upload, com o servidor Cloudflare.";
+          } else {
+            els.statServer.textContent = "Servidor: " + srv.name + " — " + srv.place;
+            els.meta.textContent = "Servidor de teste: " + srv.name + " — " + srv.place;
+          }
+          // If a ping was already measured in this run, the line
+          // under the latency result names THAT ping's server, not
+          // the server currently running the throughput phases.
+          renderBestPing();
+        }
+
+        /* -------- The ping shown in the results row -------- */
+        // The bottom "Latência" card always shows the BEST (lowest)
+        // ping measured during the run, together with the jitter of
+        // that same measurement, and the line under it names the
+        // server that ping belongs to. It used to show the ping of
+        // whichever server ran LAST: when Buíque answered the latency
+        // but failed the download and the test switched to
+        // Cloudflare, the card ended up showing Cloudflare's higher
+        // ping even though Buíque's lower one had already been
+        // measured in the same run. notePing() records every
+        // measurement of the run (keeping, per server, the lowest
+        // one); renderBestPing() picks the lowest across servers.
+        function notePing(srv, p) {
+          if (!p || p.ping == null || !isFinite(p.ping)) return;
+          var cur = state.runPings[srv.id];
+          if (!cur || p.ping < cur.ping) {
+            state.runPings[srv.id] = { ping: p.ping, jitter: p.jitter };
+          }
+          state.probes[srv.id] = state.runPings[srv.id].ping;
+        }
+        function bestRunPing() {
+          var best = null;
+          for (var id in state.runPings) {
+            var srv = SERVERS_BY_ID[id];
+            var p = state.runPings[id];
+            if (!srv || !p || p.ping == null) continue;
+            // Google is a latency-only reference: its ping becomes
+            // the result only when Google itself is the server the
+            // user chose for this test.
+            if (srv.type === "google" && state.pingServerId !== id) continue;
+            if (!best || p.ping < best.ping) best = { srv: srv, ping: p.ping, jitter: p.jitter };
+          }
+          return best;
+        }
+        function renderBestPing() {
+          var b = bestRunPing();
+          if (!b) return;
+          state.result.ping = b.ping;
+          state.result.jitter = b.jitter;
+          setStat(els.statPing, fmtMs(b.ping), "ms");
+          setStat(els.statJitter, fmtMs(b.jitter), "ms");
+          els.statServer.textContent = "Ping: " + srvDisplay(b.srv);
+        }
+
+        /* -------- Latency probing (all servers) -------- */
+        function pingFetch(srv) {
+          if (srv.type === "cloudflare") {
+            return fetchWithTimeout(DOWN_URL + "?bytes=0&r=" + rand(), null, 5000).then(function (r) { return r.arrayBuffer(); });
+          }
+          return fetchWithTimeout(srv.base + "/latency.txt?r=" + rand(), { mode: "no-cors" }, 5000);
+        }
+        function samplePing(srv, warmups, count) {
+          var samples = [];
+          // Hard deadline for the whole phase: a sample that would only
+          // start after the deadline is skipped. A server that answers
+          // slowly — or stalls request after request until each 5 s
+          // timeout — can no longer keep the test waiting for minutes:
+          // the phase ends with the samples it has, or fails soon
+          // enough for the caller to switch servers.
+          var deadline = performance.now() + 20000;
+          function once() {
+            if (performance.now() > deadline) return Promise.resolve();
+            var t0 = performance.now();
+            return pingFetch(srv).then(function () { samples.push(performance.now() - t0); });
+          }
+          var chain = Promise.resolve();
+          var i;
+          for (i = 0; i < warmups; i++) {
+            chain = chain.then(function () { return once().catch(function () {}); });
+          }
+          chain = chain.then(function () { samples = []; });
+          for (i = 0; i < count; i++) {
+            chain = chain.then(function () {
+              if (state.cancelled) return;
+              // A failed/stalled sample is skipped, not fatal: only a
+              // server that never answers at all fails the phase.
+              return once().catch(function () {});
+            });
+          }
+          return chain.then(function () {
+            if (!samples.length) throw new Error("ping");
+            return pingStats(samples);
+          });
+        }
+        /* -------- Latency over WebSocket (Ookla servers) -------- */
+        // This is how the official Speedtest measures: open ONE
+        // connection, warm it up, then time pure round trips on it.
+        // The real Ookla protocol — verified live against the Sylber
+        // Net server — is: the socket lives at wss://<host>:8080/ws
+        // (the root path answers a plain HTTP 200 page, so a socket
+        // opened there never upgrades and the measurement silently
+        // fell back to HTTP, reading ~35 ms); the client says "HI",
+        // the server answers "HELLO <version>", and each "PING <n>"
+        // gets a "PONG <timestamp>" back. A bare "PING" is answered
+        // with "ERROR" — both details matter. The handshake accepts
+        // any Origin (verified), so the page's origin is not a
+        // blocker. Because the connection is already open, no sample
+        // pays DNS/TCP/TLS setup or a fresh HTTP request cycle — the
+        // fetch() version read ~35 ms on this same link where the
+        // real round trip is ~3 ms. If the socket can't be opened or
+        // stops answering, the caller falls back to the fetch
+        // measurement, so this can only improve the number. Which of
+        // the two produced the number is kept in state.probeMethod
+        // and shown next to the latency, so it is always visible
+        // whether the WebSocket path really ran.
+        function wsUrlFor(srv) {
+          var m = /^https?:\/\/[^\/]+/.exec(srv.base || "");
+          if (!m) return null;
+          return "wss://" + m[0].replace(/^https?:\/\//, "") + "/ws";
+        }
+        function measurePingWS(srv, warmups, count, timeoutMs) {
+          return new Promise(function (resolve, reject) {
+            var url = wsUrlFor(srv);
+            if (!url || typeof WebSocket === "undefined") { reject(new Error("ws")); return; }
+            var ws;
+            try { ws = new WebSocket(url); } catch (e) { reject(new Error("ws")); return; }
+            state.ws = ws;
+            var samples = [];
+            var warmLeft = warmups;
+            var greeted = false;
+            var seq = 0;
+            var t0 = 0;
+            var settled = false;
+            var timer = setTimeout(fail, timeoutMs || 12000);
+            function cleanup() {
+              clearTimeout(timer);
+              ws.onopen = ws.onmessage = ws.onerror = ws.onclose = null;
+              if (state.ws === ws) state.ws = null;
+              try { ws.close(); } catch (e) {}
+            }
+            function fail() {
+              if (settled) return;
+              settled = true;
+              cleanup();
+              reject(new Error("ws"));
+            }
+            function sendPing() {
+              t0 = performance.now();
+              try { ws.send("PING " + (seq++)); } catch (e) { fail(); }
+            }
+            ws.onopen = function () {
+              // Protocol handshake: "HI" first; the PINGs only start
+              // when the server's "HELLO" comes back.
+              try { ws.send("HI"); } catch (e) { fail(); }
+            };
+            ws.onmessage = function (ev) {
+              var data = String(ev.data || "");
+              if (!greeted) {
+                if (data.indexOf("HELLO") === 0) { greeted = true; sendPing(); }
+                return;
+              }
+              if (data.indexOf("PONG") !== 0) return;
+              var dt = performance.now() - t0;
+              if (warmLeft > 0) { warmLeft--; sendPing(); return; }
+              samples.push(dt);
+              if (samples.length < count && !state.cancelled) { sendPing(); return; }
+              if (settled) return;
+              settled = true;
+              cleanup();
+              resolve(pingStats(samples));
+            };
+            ws.onerror = function () { fail(); };
+            ws.onclose = function () {
+              if (settled) return;
+              if (samples.length >= 3) {
+                settled = true;
+                cleanup();
+                resolve(pingStats(samples));
+              } else {
+                fail();
+              }
+            };
+          });
+        }
+        function probeServer(srv) {
+          if (srv.type === "ookla") {
+            return measurePingWS(srv, 2, 8, 7000).then(function (p) {
+              state.probeMethod[srv.id] = "WebSocket";
+              return p;
+            }).catch(function () {
+              return samplePing(srv, 2, 6).then(function (p) {
+                state.probeMethod[srv.id] = "HTTP";
+                return p;
+              });
+            });
+          }
+          if (srv.type === "google") return measurePingGoogle();
+          return samplePing(srv, 2, 6);
+        }
+        /* -------- Latency to Google (DNS) -------- */
+        // dns.google (the JSON API of Google's public DNS, 8.8.8.8)
+        // answers with open CORS — verified: 200 with
+        // Access-Control-Allow-Origin: * — so the round trip can be
+        // timed with fetch() and the body really read. Same recipe as
+        // the other latency measurements: warm-up rounds discarded,
+        // then samples on the warm connection, fastest sample wins.
+        // If the DNS endpoint ever fails, www.google.com/generate_204
+        // in no-cors mode still times the round trip.
+        function measurePingGoogle() {
+          var names = ["google.com", "youtube.com", "gmail.com", "android.com", "google.com.br"];
+          var samples = [];
+          var deadline = performance.now() + 20000;
+          var idx = 0;
+          function once() {
+            if (performance.now() > deadline) return Promise.resolve();
+            var url = "https://dns.google/resolve?name=" + names[idx++ % names.length] + "&type=A";
+            var t0 = performance.now();
+            return fetchWithTimeout(url, null, 5000).then(function (r) {
+              return r.json();
+            }).then(function () {
+              samples.push(performance.now() - t0);
+            });
+          }
+          function fallback204() {
+            function once204() {
+              if (performance.now() > deadline) return Promise.resolve();
+              var t0 = performance.now();
+              return fetchWithTimeout("https://www.google.com/generate_204?r=" + rand(), { mode: "no-cors" }, 5000).then(function () {
+                samples.push(performance.now() - t0);
+              });
+            }
+            var chain = Promise.resolve();
+            var i;
+            for (i = 0; i < 2; i++) chain = chain.then(function () { return once204().catch(function () {}); });
+            chain = chain.then(function () { samples = []; });
+            for (i = 0; i < 10; i++) {
+              chain = chain.then(function () {
+                if (state.cancelled) return;
+                return once204().catch(function () {});
+              });
+            }
+            return chain;
+          }
+          var chain = Promise.resolve();
+          var i;
+          for (i = 0; i < 2; i++) chain = chain.then(function () { return once().catch(function () {}); });
+          chain = chain.then(function () { samples = []; });
+          for (i = 0; i < 12; i++) {
+            chain = chain.then(function () {
+              if (state.cancelled) return;
+              return once().catch(function () {});
+            });
+          }
+          return chain.then(function () {
+            if (samples.length) return pingStats(samples);
+            return fallback204().then(function () {
+              if (!samples.length) throw new Error("ping");
+              return pingStats(samples);
+            });
+          });
+        }
+        function probeAllServers() {
+          return Promise.all(SERVER_LIST.map(function (srv) {
+            return probeServer(srv).then(function (p) {
+              state.probes[srv.id] = p.ping;
+              state.probeStats[srv.id] = { ping: p.ping, jitter: p.jitter };
+            }).catch(function () {
+              state.probes[srv.id] = null;
+              state.probeStats[srv.id] = null;
+            });
+          })).then(function () { state.probed = true; state.probeStatsAt = Date.now(); });
+        }
+        function pickServer() {
+          var sel = els.serverSelect.value;
+          if (sel !== "auto" && SERVERS_BY_ID[sel]) return Promise.resolve(SERVERS_BY_ID[sel]);
+          els.phase.textContent = "Medindo a latência de cada servidor…";
+          return probeAllServers().then(function () {
+            var best = null;
+            SERVER_LIST.forEach(function (srv) {
+              // Google is latency-only (it has no download/upload
+              // test), so the automatic pick stays among the full
+              // test servers; Google's latency is shown as reference.
+              if (srv.type === "google") return;
+              var ms = state.probes[srv.id];
+              if (ms != null && (best == null || ms < state.probes[best.id])) best = srv;
+            });
+            if (!best) throw new Error("noserver");
+            return best;
+          });
+        }
+        function fmtProbe(srv) {
+          var ms = state.probes[srv.id];
+          if (ms != null) return Math.round(ms) + " ms";
+          return state.probed ? "sem resposta" : "medindo…";
+        }
+        function updateServerInfo() {
+          var sel = els.serverSelect.value;
+          var parts = SERVER_LIST.map(function (srv) {
+            var short = srv.type === "cloudflare" ? "Cloudflare" : (srv.type === "google" ? "Google" : srv.place.replace("-PE", ""));
+            var txt = short + ": " + fmtProbe(srv);
+            // For the Ookla servers, say HOW the latency was
+            // measured: "WebSocket" is the official method (single
+            // digits expected); "HTTP" means the socket did not run
+            // and the number carries the HTTP overhead.
+            if (srv.type === "ookla" && state.probes[srv.id] != null && state.probeMethod[srv.id]) {
+              txt += " (" + state.probeMethod[srv.id] + ")";
+            }
+            return txt;
+          }).join("  •  ");
+          if (sel !== "auto" && SERVERS_BY_ID[sel]) {
+            var chosen = SERVERS_BY_ID[sel];
+            if (chosen.type === "google") {
+              els.serverInfo.textContent = "Servidor selecionado: Google — DNS. A latência é medida com o Google; o download e o upload são medidos com o servidor Cloudflare. Latências medidas agora — " + parts + ".";
+            } else {
+              els.serverInfo.textContent = "Servidor selecionado: " + srvDisplay(chosen) + ". Latências medidas agora — " + parts + ".";
+            }
+            return;
+          }
+          var best = null;
+          SERVER_LIST.forEach(function (srv) {
+            if (srv.type === "google") return;
+            var ms = state.probes[srv.id];
+            if (ms != null && (best == null || ms < state.probes[best.id])) best = srv;
+          });
+          if (best) {
+            els.serverInfo.textContent = "Automático: será usado o servidor de menor latência — " + srvDisplay(best) + " (" + Math.round(state.probes[best.id]) + " ms). Medido agora: " + parts + ".";
+          } else if (state.probed) {
+            els.serverInfo.textContent = "Nenhum servidor respondeu na medição de latência. Confira sua conexão e tente de novo.";
+          }
+        }
+
+        /* -------- Ookla download (timed <img> loads of fixed-size test images) -------- */
+        // <img> loads on purpose: the browser's image pipeline completes
+        // cross-origin loads in every browser and WebView with no CORS
+        // involved, and onload fires only when the whole file has really
+        // arrived — so the byte count and the timing are both honest.
+        // (The previous fetch() version counted the file when the
+        // response headers arrived and had no timeout: on the client's
+        // phone the download phase transferred 0 bytes and the whole
+        // test failed.) Each load gets an 8 s timeout — a stalled
+        // connection is dropped and retried on a fresh one.
+        function measureDownloadOokla(srv, seconds, onTick) {
+          return new Promise(function (resolve, reject) {
+            var total = 0, start = performance.now(), done = false;
+            var snapAt = seconds * 1000 * 0.25, snapBytes = 0, snapTime = 0, snapped = false;
+            var tick = setInterval(function () {
+              var el = performance.now() - start;
+              if (!snapped && el >= snapAt) { snapBytes = total; snapTime = el; snapped = true; }
+              var b = snapped ? snapBytes : 0, t = snapped ? snapTime : 0;
+              var dt = (el - t) / 1000;
+              if (dt > 0.3) onTick(((total - b) * 8) / dt / 1e6);
+            }, 200);
+            function finish() {
+              if (done) return;
+              done = true;
+              clearInterval(tick);
+              state.imgs.forEach(function (im) { im.onload = im.onerror = null; try { im.src = ""; } catch (e) {} });
+              state.imgs = [];
+              var el = (performance.now() - start) / 1000;
+              var b = snapped ? snapBytes : 0, t = snapped ? snapTime / 1000 : 0;
+              var dt = el - t;
+              if (state.cancelled) { resolve(null); return; }
+              if (dt <= 0 || total - b <= 0) { reject(new Error("down")); return; }
+              resolve(((total - b) * 8) / dt / 1e6);
+            }
+            setTimeout(finish, seconds * 1000 + 400);
+            // Fail fast: if not a single byte arrived in the first
+            // 5 s, this server is not really answering this phone —
+            // reject right away so the run can switch servers instead
+            // of sitting out the whole phase first.
+            setTimeout(function () {
+              if (done || state.cancelled || total > 0) return;
+              done = true;
+              clearInterval(tick);
+              state.imgs.forEach(function (im) { im.onload = im.onerror = null; try { im.src = ""; } catch (e) {} });
+              state.imgs = [];
+              reject(new Error("down"));
+            }, 5000);
+            function worker() {
+              var level = 0;
+              function load() {
+                if (done || state.cancelled) return;
+                var item = OOKLA_IMGS[level];
+                var img = new Image();
+                var t0 = performance.now();
+                var settled = false;
+                var timer = setTimeout(function () { settle(false); }, 8000);
+                function settle(ok) {
+                  if (settled) return;
+                  settled = true;
+                  clearTimeout(timer);
+                  img.onload = img.onerror = null;
+                  state.imgs = state.imgs.filter(function (x) { return x !== img; });
+                  try { img.src = ""; } catch (e) {}
+                  if (done || state.cancelled) return;
+                  if (ok) {
+                    total += item.bytes;
+                    var dt = performance.now() - t0;
+                    if (dt < 150 && level < OOKLA_IMGS.length - 1) level++;
+                    else if (dt > 3000 && level > 0) level--;
+                    load();
+                  } else {
+                    setTimeout(load, 200);
+                  }
+                }
+                img.onload = function () { settle(true); };
+                img.onerror = function () { settle(false); };
+                state.imgs.push(img);
+                img.src = srv.base + "/" + item.f + "?r=" + rand();
+              }
+              load();
+            }
+            for (var i = 0; i < 4; i++) worker();
+          });
+        }
+
+        /* -------- Ookla upload (XHR POSTs of known-size payloads) -------- */
+        // XMLHttpRequest on purpose: xhr.upload.onprogress reports the
+        // bytes as they actually leave the phone, and each request has
+        // a timeout, so a stalled connection is dropped and retried.
+        // The server's reply can't be read cross-origin (no CORS), so a
+        // request counts as delivered whether it ends in load or in the
+        // CORS error — the progress events already proved the bytes
+        // were sent. Resolves null when nothing was sent at all, so the
+        // run can say the upload was not measured instead of showing 0.
+        function measureUploadOokla(srv, seconds, onTick) {
+          return new Promise(function (resolve) {
+            var SIZES = [1000000, 5000000, 15000000];
+            var payloads = SIZES.map(function (n) { return new Blob([new Uint8Array(n)], { type: "text/plain" }); });
+            var start = performance.now(), done = false;
+            var progresses = new Map();
+            var snapAt = seconds * 1000 * 0.25, snapBytes = 0, snapTime = 0, snapped = false;
+            function totalBytes() { var t = 0; progresses.forEach(function (v) { t += v; }); return t; }
+            var tick = setInterval(function () {
+              var el = performance.now() - start, tot = totalBytes();
+              if (!snapped && el >= snapAt) { snapBytes = tot; snapTime = el; snapped = true; }
+              var b = snapped ? snapBytes : 0, t = snapped ? snapTime : 0;
+              var dt = (el - t) / 1000;
+              if (dt > 0.3) onTick(((tot - b) * 8) / dt / 1e6);
+            }, 200);
+            function finish() {
+              if (done) return;
+              done = true;
+              clearInterval(tick);
+              state.xhrs.forEach(function (x) { try { x.abort(); } catch (e) {} });
+              state.xhrs = [];
+              if (state.cancelled) { resolve(null); return; }
+              var el = (performance.now() - start) / 1000;
+              var b = snapped ? snapBytes : 0, t = snapped ? snapTime / 1000 : 0;
+              var dt = el - t, tot = totalBytes();
+              resolve(dt > 0 && tot - b > 0 ? ((tot - b) * 8) / dt / 1e6 : null);
+            }
+            setTimeout(finish, seconds * 1000);
+            // Fail fast: nothing sent at all in the first 5 s means
+            // the POSTs never got going on this phone — finish now
+            // (null = not measured) so the run can switch servers
+            // instead of waiting the whole phase out.
+            setTimeout(function () { if (totalBytes() <= 0) finish(); }, 5000);
+            function worker() {
+              var level = 0;
+              function send() {
+                if (done || state.cancelled) return;
+                var size = SIZES[level];
+                var xhr = new XMLHttpRequest();
+                var t0 = performance.now();
+                var settled = false;
+                state.xhrs.push(xhr);
+                progresses.set(xhr, 0);
+                function settle() {
+                  if (settled) return;
+                  settled = true;
+                  state.xhrs = state.xhrs.filter(function (x) { return x !== xhr; });
+                  if (done || state.cancelled) return;
+                  var dt = performance.now() - t0;
+                  if (dt < 250 && level < SIZES.length - 1) level++;
+                  else if (dt > 4000 && level > 0) level--;
+                  send();
+                }
+                xhr.open("POST", srv.base + "/upload.php?r=" + rand());
+                xhr.timeout = 20000;
+                xhr.upload.onprogress = function (e) { if (e.lengthComputable) progresses.set(xhr, e.loaded); };
+                xhr.onload = function () { progresses.set(xhr, size); settle(); };
+                xhr.onerror = settle;
+                xhr.ontimeout = settle;
+                xhr.onabort = settle;
+                try { xhr.send(payloads[level]); } catch (e) { settle(); }
+              }
+              send();
+            }
+            for (var i = 0; i < 3; i++) worker();
+          });
+        }
+
+        /* -------- Dispatchers: run each phase on the chosen server -------- */
+        function measurePing() {
+          if (state.server && state.server.type === "google") return measurePingGoogle();
+          if (!state.server || state.server.type === "cloudflare") return measurePingCF();
+          var srv = state.server;
+          // Warm WebSocket first (the official method); the fetch
+          // measurement remains as the fallback if the socket fails.
+          return measurePingWS(srv, 3, 15, 12000).then(function (p) {
+            state.probeMethod[srv.id] = "WebSocket";
+            return p;
+          }).catch(function () {
+            if (state.cancelled) throw "cancelled";
+            state.probeMethod[srv.id] = "HTTP";
+            return samplePing(srv, 2, 20);
+          });
+        }
+        function measureDownload(seconds, onTick) {
+          // Google has no throughput test: its download/upload run
+          // against Cloudflare, as the UI states when it is chosen.
+          if (!state.server || state.server.type === "cloudflare" || state.server.type === "google") return measureDownloadCF(seconds, onTick);
+          return measureDownloadOokla(state.server, seconds, onTick);
+        }
+        function measureUpload(seconds, onTick) {
+          if (!state.server || state.server.type === "cloudflare" || state.server.type === "google") return measureUploadCF(seconds, onTick);
+          return measureUploadOokla(state.server, seconds, onTick);
+        }
+
+        /* ---------------- Server info ---------------- */
+        // Cloudflare routes the test to its nearest point of presence; for
+        // the Tupanatinga region that is Recife-PE. The label always comes
+        // from the server's own response headers, never assumed.
+        var CITY_UF = {
+          "Recife": "PE", "Fortaleza": "CE", "Salvador": "BA", "Natal": "RN",
+          "João Pessoa": "PB", "Maceió": "AL", "Aracaju": "SE", "São Luís": "MA",
+          "Teresina": "PI", "Belém": "PA", "Manaus": "AM", "São Paulo": "SP",
+          "Campinas": "SP", "Rio de Janeiro": "RJ", "Belo Horizonte": "MG",
+          "Vitória": "ES", "Brasília": "DF", "Goiânia": "GO", "Cuiabá": "MT",
+          "Campo Grande": "MS", "Curitiba": "PR", "Florianópolis": "SC",
+          "Porto Alegre": "RS", "Palmas": "TO"
+        };
+        function serverLabel(city, country, colo) {
+          if (city) {
+            if (country === "BR" && CITY_UF[city]) return city + "-" + CITY_UF[city];
+            return country ? city + " (" + country + ")" : city;
+          }
+          if (colo) return "rede Cloudflare (" + colo + ")";
+          return null;
+        }
+        function loadMeta() {
+          return fetch(DOWN_URL + "?bytes=0&r=" + rand(), { cache: "no-store" }).then(function (r) {
+            var city = r.headers.get("cf-meta-city");
+            var country = r.headers.get("cf-meta-country");
+            var colo = r.headers.get("cf-meta-colo");
+            var label = serverLabel(city, country, colo);
+            if (label) {
+              state.serverLabel = label;
+              // The Cloudflare city is now known: refresh the
+              // "server used" line so it shows the real city too.
+              renderUsedServer();
+              if (!state.server || state.server.type !== "google") {
+                // Once a ping has been measured in this run, the line
+                // under the latency result names the ping's server —
+                // don't overwrite that attribution with this label.
+                if (!bestRunPing()) {
+                  els.statServer.textContent = "Servidor: Cloudflare — " + label;
+                }
+              }
+              // Keep the picker honest: the Cloudflare option shows the
+              // city the network actually routed this connection to.
+              var cfOpt = els.serverSelect.querySelector('option[value="cloudflare"]');
+              if (cfOpt) cfOpt.textContent = "Cloudflare — " + label;
+              updateServerInfo();
+            }
+            // When Google is the chosen server, the lines under the
+            // results belong to it (latency) + Cloudflare
+            // (throughput); don't let the Cloudflare label overwrite
+            // them.
+            // The client's IP is NOT repeated here: it is shown
+            // once, in the client-info line below, together with
+            // the provider and city (see renderClientInfo). This
+            // line carries only the test server's city.
+            if (!state.server || state.server.type !== "google") {
+              els.meta.textContent = label ? "Servidor de teste: " + label : "";
+            }
+          }).catch(function () { /* optional info */ });
+        }
+
+        /* ---------------- Client IP (display only) ---------------- */
+        // The client's public IP, provider and city, shown next to the
+        // results the way the official Speedtest shows them. This lookup
+        // is DISPLAY ONLY: it is fired in parallel, is never awaited by
+        // any part of the speed test, and if the IP service is slow or
+        // unreachable the test runs exactly the same — the line simply
+        // stays hidden. It can never hold up latency, download or
+        // upload, and never fails the test.
+        function renderClientInfo(ip, org, city, uf) {
+          if (!ip) return;
+          var parts = ["Seu IP: " + ip];
+          if (org) parts.push(org);
+          if (city) parts.push(uf ? city + "-" + uf : city);
+          els.clientInfo.textContent = parts.join("  •  ");
+          els.clientInfo.hidden = false;
+        }
+        function loadClientInfo() {
+          fetchWithTimeout("https://ipwho.is/", null, 6000).then(function (r) {
+            return r.json();
+          }).then(function (d) {
+            if (!d || d.success === false || !d.ip) throw new Error("ip");
+            var conn = d.connection || {};
+            renderClientInfo(d.ip, conn.org || conn.isp || null, d.city || null, d.region_code || null);
+          }).catch(function () {
+            return fetchWithTimeout("https://api.ip.sb/geoip", null, 6000).then(function (r) {
+              return r.json();
+            }).then(function (d) {
+              if (!d || !d.ip) return;
+              renderClientInfo(d.ip, d.organization || d.isp || null, d.city || null, d.region_code || null);
+            }).catch(function () { /* display only: stay silent */ });
+          });
+        }
+
+        /* ---------------- Verdict ---------------- */
+        function updateVerdict() {
+          var plan = parseFloat(els.planSelect.value);
+          var down = state.result.down;
+          els.verdict.className = "verdict";
+          els.verdict.innerHTML = "";
+          if (!plan || down == null) return;
+          var pct = Math.round((down / plan) * 100);
+          var cls, msg;
+          if (pct >= 80) {
+            cls = "good";
+            msg = "<strong>Tudo certo!</strong> Você mediu <strong>" + fmtSpeed(down) + " Mbps</strong>, cerca de <strong>" + pct + "%</strong> do seu plano de " + plan + " Mega. Está dentro do esperado.";
+          } else if (pct >= 50) {
+            cls = "warn";
+            msg = "Você mediu <strong>" + fmtSpeed(down) + " Mbps</strong>, cerca de <strong>" + pct + "%</strong> do seu plano de " + plan + " Mega. Tente testar perto do roteador ou com o cabo ligado. Se continuar assim, <a href=\"https://wa.me/5587996281015?text=Ol%C3%A1!%20Fiz%20o%20teste%20de%20velocidade%20e%20minha%20internet%20est%C3%A1%20abaixo%20do%20plano.\" target=\"_blank\" rel=\"noopener\">fale com a JNET no WhatsApp</a>.";
+          } else {
+            cls = "bad";
+            msg = "Você mediu <strong>" + fmtSpeed(down) + " Mbps</strong>, só <strong>" + pct + "%</strong> do seu plano de " + plan + " Mega. Reinicie o roteador e teste de novo. Se continuar, <a href=\"https://wa.me/5587996281015?text=Ol%C3%A1!%20Fiz%20o%20teste%20de%20velocidade%20e%20minha%20internet%20est%C3%A1%20bem%20abaixo%20do%20plano.\" target=\"_blank\" rel=\"noopener\">fale com a JNET no WhatsApp</a> para verificarmos.";
+          }
+          els.verdict.classList.add("show", cls);
+          els.verdict.innerHTML = msg;
+        }
+        els.planSelect.addEventListener("change", updateVerdict);
+
+        /* ---------------- Run ---------------- */
+        function smooth(current) {
+          state.displaySpeed = state.displaySpeed * 0.55 + current * 0.45;
+          return state.displaySpeed;
+        }
+        function stopAll() {
+          if (state.ws) { try { state.ws.close(); } catch (e) {} state.ws = null; }
+          state.controllers.forEach(function (c) { try { c.abort(); } catch (e) {} });
+          state.controllers = [];
+          state.xhrs.forEach(function (x) { try { x.abort(); } catch (e) {} });
+          state.xhrs = [];
+          state.imgs.forEach(function (im) { im.onload = im.onerror = null; try { im.src = ""; } catch (e) {} });
+          state.imgs = [];
+        }
+        function resetUI() {
+          state.result = { down: null, up: null, ping: null, jitter: null };
+          state.runPings = {};
+          state.pingServerId = null;
+          state.usedDownServer = null;
+          els.usedServer.hidden = true;
+          els.usedServer.textContent = "";
+          state.displaySpeed = 0;
+          setStat(els.statDown, "–", "Mbps");
+          setStat(els.statUp, "–", "Mbps");
+          setStat(els.statPing, "–", "ms");
+          setStat(els.statJitter, "–", "ms");
+          els.statServer.textContent = "Servidor: o mais próximo da sua região";
+          setStep(els.stepPing, null); setStep(els.stepDown, null); setStep(els.stepUp, null);
+          els.error.classList.remove("show", "warn");
+          els.verdict.className = "verdict";
+          showBig(null, "");
+        }
+        function setRunningUI(running) {
+          state.running = running;
+          els.btn.textContent = running ? "Parar teste" : (state.result.down != null ? "Testar novamente" : "Iniciar teste");
+          els.btn.classList.toggle("stop", running);
+        }
+
+        /* -------- Per-phase failure messages -------- */
+        // Each phase reports its own failure in plain words, naming the
+        // server, instead of one generic error for the whole test. A
+        // phase that succeeded keeps its result on screen.
+        function failMessage(kind, srv) {
+          if (kind === "ping" && !srv) {
+            return "Nenhum servidor de teste respondeu. Confira se você está conectado à internet e toque em “Iniciar teste” para tentar de novo.";
+          }
+          var who = srvDisplay(srv);
+          if (kind === "ping") {
+            return "Não foi possível medir a latência com o servidor " + who + ": ele não respondeu. Confira sua conexão e toque em “Iniciar teste” para tentar de novo, ou escolha outro servidor na lista.";
+          }
+          if (kind === "down") {
+            return "A latência respondeu, mas o download não pôde ser medido com o servidor " + who + ": os arquivos do teste não chegaram. Toque em “Iniciar teste” para tentar de novo. Se acontecer de novo, escolha outro servidor na lista.";
+          }
+          return "O download foi medido, mas o upload não pôde ser medido com o servidor " + who + ". Toque em “Testar novamente” para tentar de novo, ou escolha outro servidor na lista.";
+        }
+        function showError(msg, warn) {
+          els.error.textContent = msg;
+          els.error.classList.toggle("warn", !!warn);
+          els.error.classList.add("show");
+        }
+
+        /* -------- The "server used in the test" line -------- */
+        // A neutral line under the download result naming the server
+        // that ACTUALLY measured the download: state.usedDownServer is
+        // set in completeRun() from the server whose measurement
+        // succeeded, so if the test switched servers mid-run the line
+        // names the one that did the measuring. It never says a server
+        // failed or that a switch happened.
+        function renderUsedServer() {
+          if (!state.usedDownServer) return;
+          els.usedServer.textContent = "Servidor usado no teste: " + srvDisplay(state.usedDownServer);
+          els.usedServer.hidden = false;
+        }
+
+        /* -------- One full measurement against one server -------- */
+        // Resolves with { up } (up is null when the upload could not be
+        // measured) and rejects with an error whose .phase is "ping" or
+        // "down" when that phase fails outright — so the caller can
+        // switch servers instead of giving up on the whole test.
+        function attemptMeasure(srv) {
+          state.server = srv;
+          setServerTexts(srv);
+          if (srv.type === "cloudflare" || srv.type === "google") loadMeta();
+          setStep(els.stepPing, "active"); setStep(els.stepDown, null); setStep(els.stepUp, null);
+          els.phase.textContent = "Medindo a latência…";
+          showBig(null, "latência até " + srvShortLabel(srv));
+          return measurePing().then(function (p) {
+            if (state.cancelled) throw "cancelled";
+            // Record this server's measurement instead of writing it
+            // straight to the results row: the row shows the best
+            // (lowest) ping of the whole run, so a later fallback to
+            // a slower server can never replace a lower ping that
+            // was already measured.
+            notePing(srv, p);
+            updateServerInfo();
+            renderBestPing();
+            setStep(els.stepPing, "done");
+
+            els.phase.textContent = "Medindo o download…";
+            els.bigLabel.textContent = "download";
+            setStep(els.stepDown, "active");
+            state.displaySpeed = 0;
+            return measureDownload(10, function (mbps) {
+              if (!state.cancelled) showBig(smooth(mbps), "download");
+            });
+          }).then(function (down) {
+            if (state.cancelled) throw "cancelled";
+            state.result.down = down;
+            setStat(els.statDown, fmtSpeed(down), "Mbps");
+            showBig(down, "download");
+            setStep(els.stepDown, "done");
+
+            els.phase.textContent = "Medindo o upload…";
+            els.bigLabel.textContent = "upload";
+            setStep(els.stepUp, "active");
+            state.displaySpeed = 0;
+            return measureUpload(8, function (mbps) {
+              if (!state.cancelled) showBig(smooth(mbps), "upload");
+            }).then(function (up) { return up; }, function () { return null; });
+          }).then(function (up) {
+            if (state.cancelled) throw "cancelled";
+            return { up: up };
+          }).catch(function (err) {
+            if (err === "cancelled" || state.cancelled) throw "cancelled";
+            if (err && !err.phase) err.phase = (err.message === "down") ? "down" : "ping";
+            throw err;
+          });
+        }
+
+        function resetResults() {
+          // Download/upload restart from zero on the new server, but
+          // a ping already measured in this run is KEPT: it may be
+          // the best (lowest) one, and the results row must keep
+          // showing it instead of the fallback server's higher ping.
+          state.result.down = null;
+          state.result.up = null;
+          state.displaySpeed = 0;
+          setStat(els.statDown, "–", "Mbps");
+          setStat(els.statUp, "–", "Mbps");
+          renderBestPing();
+          setStep(els.stepPing, null); setStep(els.stepDown, null); setStep(els.stepUp, null);
+          showBig(null, "");
+        }
+
+        function completeRun(up, srvUsed, switchedFrom, failedPhase) {
+          if (up != null && up > 0) {
+            state.result.up = up;
+            setStat(els.statUp, fmtSpeed(up), "Mbps");
+            setStep(els.stepUp, "done");
+          } else {
+            setStep(els.stepUp, "fail");
+          }
+          // Final result: the top goes back to showing only the
+          // big download number, as it was before — the upload
+          // result lives inside the "Mostrar mais" box below,
+          // together with the latency and jitter (set above via
+          // setStat).
+          showBig(state.result.down, "download");
+          els.phase.textContent = "Sua velocidade de download é";
+          // Name the server that actually measured the download,
+          // under the download result. srvUsed is the server whose
+          // attempt succeeded — the fallback server when a switch
+          // happened. When Google was chosen, the download ran
+          // against Cloudflare, so that is the server named.
+          state.usedDownServer = srvUsed.type === "google" ? SERVERS_BY_ID["cloudflare"] : srvUsed;
+          renderUsedServer();
+          setRunningUI(false);
+          updateVerdict();
+          // No notice is shown when the test switched servers: the
+          // fallback to Cloudflare completes silently, with the
+          // results on screen speaking for themselves.
+          if (up == null || up <= 0) {
+            // Honest partial result: keep the download, say plainly
+            // that the upload could not be measured. (With Google
+            // chosen, the upload ran against Cloudflare — name it.)
+            showError(failMessage("up", srvUsed.type === "google" ? SERVERS_BY_ID["cloudflare"] : srvUsed), true);
+          }
+        }
+
+        function handleFailure(err, srv) {
+          stopAll();
+          setRunningUI(false);
+          var phase = (err && err.phase) || "ping";
+          if (phase === "down") {
+            setStep(els.stepDown, "fail");
+            els.phase.textContent = "O teste parou no download";
+            showBig(null, "download não medido");
+          } else {
+            setStep(els.stepPing, "fail");
+            els.phase.textContent = "Não foi possível concluir o teste";
+          }
+          showError(failMessage(phase, srv), false);
+        }
+
+        function runCancelled() {
+          stopAll();
+          setRunningUI(false);
+          els.phase.textContent = "Teste interrompido";
+          setStep(els.stepPing, null); setStep(els.stepDown, null); setStep(els.stepUp, null);
+          state.cancelled = false;
+        }
+
+        function run() {
+          if (state.running) { state.cancelled = true; stopAll(); return; }
+          state.cancelled = false;
+          resetUI();
+          setRunningUI(true);
+          // The public-IP lookup runs in parallel and is never awaited:
+          // it only fills in a line of text under the results and can
+          // never hold up — or fail — the speed test itself.
+          loadClientInfo();
+          var srv = null;
+          var probesAtStart = state.probeStatsAt;
+
+          pickServer().then(function (s) {
+            if (state.cancelled) throw "cancelled";
+            srv = s;
+            state.pingServerId = s.id;
+            // In automatic mode the pick has just re-measured every
+            // server's latency: those fresh measurements belong to
+            // this run too, so seed them — the results row can then
+            // show the best ping measured anywhere in the run, not
+            // only the one from the phase that happened to run last.
+            if (state.probeStatsAt !== probesAtStart) {
+              SERVER_LIST.forEach(function (sv) {
+                var ps = state.probeStats[sv.id];
+                if (ps) notePing(sv, ps);
+              });
+              renderBestPing();
+            }
+            return attemptMeasure(s);
+          }).then(function (r) {
+            if (state.cancelled) throw "cancelled";
+            if ((r.up == null || r.up <= 0) && srv.type === "ookla") {
+              var e = new Error("up"); e.phase = "up";
+              throw e;
+            }
+            completeRun(r.up, srv, null);
+          }).catch(function (err) {
+            if (err === "cancelled" || state.cancelled) { runCancelled(); return; }
+            // A failure on the Sylber/Conecta (Ookla) path — in ANY
+            // phase — never ends the test: the app switches on its own
+            // to the Cloudflare server, the path that always worked,
+            // and measures everything again with it. (Cloudflare and
+            // Google runs don't switch: there is nothing better to
+            // switch to, and Google's throughput already IS
+            // Cloudflare.)
+            if (srv && srv.type === "ookla") {
+              var failedSrv = srv;
+              var failedPhase = (err && err.phase) || "ping";
+              var cf = SERVERS_BY_ID["cloudflare"];
+              srv = cf;
+              resetResults();
+              attemptMeasure(cf).then(function (r) {
+                if (state.cancelled) throw "cancelled";
+                completeRun(r.up, cf, failedSrv, failedPhase);
+              }).catch(function (err2) {
+                if (err2 === "cancelled" || state.cancelled) { runCancelled(); return; }
+                handleFailure(err2, cf);
+              });
+              return;
+            }
+            // With Google chosen, a download/upload failure belongs
+            // to the Cloudflare throughput path — name that server.
+            handleFailure(err, (srv && srv.type === "google" && err && err.phase && err.phase !== "ping") ? SERVERS_BY_ID["cloudflare"] : srv);
+          });
+        }
+        els.btn.addEventListener("click", run);
+        // "Mostrar mais": the upload, latency and jitter results live
+        // inside this expandable box, under the big download result.
+        // The toggle is a full-width button with a tall touch target
+        // so it is easy to find and tap on a phone.
+        var moreToggle = document.getElementById("moreToggle");
+        var morePanel = document.getElementById("morePanel");
+        var moreLabel = document.getElementById("moreLabel");
+        moreToggle.addEventListener("click", function () {
+          var open = moreToggle.getAttribute("aria-expanded") === "true";
+          moreToggle.setAttribute("aria-expanded", String(!open));
+          morePanel.hidden = open;
+          moreLabel.textContent = open ? "Mostrar mais" : "Mostrar menos";
+        });
+        els.serverSelect.addEventListener("change", updateServerInfo);
+        // Show the nearest server's city next to the latency result
+        // as soon as the page opens.
+        loadMeta();
+        // Show the client's public IP / provider / city as soon as the
+        // page opens too — in parallel, never blocking anything.
+        loadClientInfo();
+        // Measure every server's real latency as soon as the page opens,
+        // so the automatic (lowest-latency) choice is already known.
+        probeAllServers().then(updateServerInfo);
+      })();
+    </script>
+  </body>
+</html>
