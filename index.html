@@ -382,7 +382,7 @@
       <footer>
         JNET Telecom — Internet via rádio e fibra em Tupanatinga-PE<br />
         A medição é feita com o servidor escolhido acima — Sylber Net (Buíque-PE), Conecta Telecom (Arcoverde-PE), a rede Cloudflare ou o Google (DNS, só para a latência) — e mostra a velocidade da sua conexão no momento do teste.<br />
-        Versão 19
+        Versão 20
       </footer>
     </div>
 
@@ -1306,10 +1306,21 @@
         // unreachable the test runs exactly the same — the line simply
         // stays hidden. It can never hold up latency, download or
         // upload, and never fails the test.
+        function displayOrg(org) {
+          if (!org) return null;
+          // The IP block is registered under the owner's name
+          // ("J ALVES DA COSTA"); customers should see the brand
+          // name, JNET Telecom, in its place. Any other provider
+          // name is shown as the lookup returns it.
+          var norm = String(org).toUpperCase().replace(/[^A-Z0-9]+/g, " ").replace(/\s+/g, " ").trim();
+          if (norm.indexOf("ALVES DA COSTA") !== -1) return "JNET Telecom";
+          return org;
+        }
         function renderClientInfo(ip, org, city, uf) {
           if (!ip) return;
           var parts = ["Seu IP: " + ip];
-          if (org) parts.push(org);
+          var shownOrg = displayOrg(org);
+          if (shownOrg) parts.push(shownOrg);
           if (city) parts.push(uf ? city + "-" + uf : city);
           els.clientInfo.textContent = parts.join("  •  ");
           els.clientInfo.hidden = false;
