@@ -1669,7 +1669,9 @@
     <script>
       // Aplicativo instalável (PWA): botão de baixar quando o celular oferece
       if ("serviceWorker" in navigator) {
-        navigator.serviceWorker.register("sw.js").catch(function () {});
+        navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
+          .then(function (reg) { reg.update(); })
+          .catch(function () {});
       }
       var conviteInstalar = null;
       var botaoInstalar = document.getElementById("instalar-app");

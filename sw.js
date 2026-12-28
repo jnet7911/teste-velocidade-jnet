@@ -1,4 +1,4 @@
-const CACHE = 'jnet-velocidade-v2';
+const CACHE = 'jnet-velocidade-v3';
 const SHELL = ['./', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -21,7 +21,7 @@ self.addEventListener('fetch', (event) => {
   // para os servidores de teste, sem passar por aqui.
   if (url.origin !== self.location.origin || event.request.method !== 'GET') return;
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, { cache: 'no-store' })
       .then((response) => {
         if (response.ok) {
           const copy = response.clone();
