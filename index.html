@@ -4,7 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light" />
-    <link rel="icon" href="data:," />
+    <meta name="theme-color" content="#0057b8" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="JNET Velocidade" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
     <title>Teste de Velocidade JNET</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -235,6 +241,7 @@
         </div>
         <p class="tag">Teste de velocidade oficial<br />para clientes JNET</p>
       </header>
+      <button id="instalar-app" type="button" hidden style="display:none;width:100%;padding:16px;margin:0 0 16px;border:none;border-radius:16px;background:#0057b8;color:#fff;font:inherit;font-size:18px;font-weight:800;cursor:pointer;">📲 Baixar o aplicativo</button>
 
       <main class="card">
         <div class="phase" id="phase" aria-live="polite">Sua velocidade de download é</div>
@@ -1658,6 +1665,33 @@
         // so the automatic (lowest-latency) choice is already known.
         probeAllServers().then(updateServerInfo);
       })();
+    </script>
+    <script>
+      // Aplicativo instalável (PWA): botão de baixar quando o celular oferece
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("sw.js").catch(function () {});
+      }
+      var conviteInstalar = null;
+      var botaoInstalar = document.getElementById("instalar-app");
+      window.addEventListener("beforeinstallprompt", function (e) {
+        e.preventDefault();
+        conviteInstalar = e;
+        if (botaoInstalar) { botaoInstalar.hidden = false; botaoInstalar.style.display = "block"; }
+      });
+      if (botaoInstalar) {
+        botaoInstalar.addEventListener("click", function () {
+          if (!conviteInstalar) return;
+          conviteInstalar.prompt();
+          conviteInstalar.userChoice.then(function () {
+            conviteInstalar = null;
+            botaoInstalar.hidden = true;
+            botaoInstalar.style.display = "none";
+          });
+        });
+      }
+      window.addEventListener("appinstalled", function () {
+        if (botaoInstalar) { botaoInstalar.hidden = true; botaoInstalar.style.display = "none"; }
+      });
     </script>
   </body>
 </html>
