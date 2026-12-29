@@ -242,6 +242,7 @@
         <p class="tag">Teste de velocidade oficial<br />para clientes JNET</p>
       </header>
       <button id="instalar-app" type="button" hidden style="display:none;width:100%;padding:16px;margin:0 0 16px;border:none;border-radius:16px;background:#0057b8;color:#fff;font:inherit;font-size:18px;font-weight:800;cursor:pointer;">📲 Baixar o aplicativo</button>
+      <button id="compartilhar-teste" type="button" style="width:100%;padding:16px;margin:0 0 16px;border:none;border-radius:16px;background:#ff7a00;color:#fff;font:inherit;font-size:18px;font-weight:800;cursor:pointer;">📤 Compartilhar o teste</button>
 
       <main class="card">
         <div class="phase" id="phase" aria-live="polite">Sua velocidade de download é</div>
@@ -1694,6 +1695,25 @@
       window.addEventListener("appinstalled", function () {
         if (botaoInstalar) { botaoInstalar.hidden = true; botaoInstalar.style.display = "none"; }
       });
+      // Compartilhar: abre a lista do celular (WhatsApp etc.) com o link pronto
+      var botaoCompartilhar = document.getElementById("compartilhar-teste");
+      if (botaoCompartilhar) {
+        botaoCompartilhar.addEventListener("click", function () {
+          var dados = {
+            title: "Teste de Velocidade JNET",
+            text: "Teste a velocidade da sua internet JNET Telecom aqui:",
+            url: "https://jnet7911.github.io/teste-velocidade-jnet/"
+          };
+          if (navigator.share) {
+            navigator.share(dados).catch(function () {});
+          } else if (navigator.clipboard) {
+            navigator.clipboard.writeText(dados.text + " " + dados.url).then(function () {
+              botaoCompartilhar.textContent = "✅ Link copiado";
+              setTimeout(function () { botaoCompartilhar.textContent = "📤 Compartilhar o teste"; }, 2500);
+            }).catch(function () {});
+          }
+        });
+      }
     </script>
   </body>
 </html>
